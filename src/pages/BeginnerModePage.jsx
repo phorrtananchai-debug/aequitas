@@ -372,7 +372,7 @@ function BeginnerModeContent() {
                 }`}
               >
                 <p className="text-sm text-[#60746d]">ตัวเลือกยอดนิยม</p>
-                <p className="mt-2 text-xl font-semibold text-[#173940]">{formatCurrency(amount)}</p>
+                <p className="num-value num-neutral mt-2">{formatCurrency(amount)}</p>
               </button>
             ))}
           </div>
@@ -388,7 +388,7 @@ function BeginnerModeContent() {
                 step="500"
                 value={state.monthlyDca}
                 onChange={(event) => updateField('monthlyDca', Number(event.target.value) || 0)}
-                className="w-full rounded-full border border-[#c7d6cf] bg-white px-4 py-3 text-[#173940] outline-none sm:max-w-[16rem]"
+                className="field-input metric-value num-neutral sm:max-w-[16rem]"
               />
             </div>
             <input
@@ -569,16 +569,13 @@ Gold Saver    4    8,500`}
   const activeStep = steps[state.currentStep]
 
   return (
-    <section className="py-10 sm:py-14">
+    <section className="py-6 sm:py-10">
       <div className="space-y-6">
         <ProgressIndicator steps={onboardingSteps} currentStep={state.currentStep} />
         {state.currentStep === onboardingSteps.length - 1 ? (
           dashboardView
         ) : (
-          <div
-            key={state.currentStep}
-            className="animate-[fade-in_0.35s_ease] transition-all duration-300"
-          >
+          <div key={state.currentStep} className="fade-soft transition-all duration-300">
             <StepCard
               eyebrow={activeStep.eyebrow}
               title={activeStep.title}

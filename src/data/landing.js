@@ -1,5 +1,5 @@
 export const navItems = [
-  { label: 'Why Aequitas', href: '#approach' },
+  { label: 'แนวทาง', href: '#approach' },
   { label: 'Beta', href: '#beta-cta' },
   { label: 'Waitlist', href: '#waitlist' },
   { label: 'Privacy', href: '#disclaimer' },
@@ -7,28 +7,28 @@ export const navItems = [
 
 export const metrics = [
   {
-    label: 'Data handling',
+    label: 'รูปแบบข้อมูล',
     value: 'Local-first',
-    detail: 'วางแผนพอร์ตและเก็บบันทึกไว้ในเครื่องของคุณก่อน ไม่ต้องเชื่อมโบรกเกอร์',
+    detail: 'ข้อมูลพอร์ตและบันทึกอยู่ในเครื่องของคุณก่อน โดยไม่ต้องเชื่อมบัญชีโบรกเกอร์',
   },
   {
-    label: 'Workflow',
-    value: 'Human-confirmed',
-    detail: 'AI ช่วยสรุปและจัดระเบียบความคิด แต่ทุกการตัดสินใจยังอยู่ที่ผู้ใช้',
+    label: 'การใช้งาน',
+    value: 'ยืนยันเองทุกครั้ง',
+    detail: 'AI ช่วยจัดระเบียบความคิด แต่ทุกการตัดสินใจยังเป็นของผู้ใช้เสมอ',
   },
   {
-    label: 'Setup style',
+    label: 'การเริ่มต้น',
     value: 'No API',
-    detail: 'เริ่มจาก Google Sheets, Excel, และข้อมูลที่คุณมีอยู่แล้ว โดยไม่ต้องตั้งค่าซับซ้อน',
+    detail: 'เริ่มจาก Google Sheets, Excel หรือข้อมูลที่คุณมีอยู่แล้วได้ทันที',
   },
 ]
 
 export const principles = [
   {
     eyebrow: 'No-API AI Investment OS',
-    title: 'Aequitas ออกแบบมาสำหรับคนที่อยากใช้ AI จัดระเบียบการลงทุน โดยไม่ต้องเปิดสิทธิ์ข้อมูลให้ระบบภายนอก',
+    title: 'ใช้ AI ช่วยคิดเรื่องพอร์ตโดยไม่ต้องเปิดสิทธิ์ข้อมูลให้ระบบภายนอก',
     description:
-      'สำหรับนักลงทุนที่ติดตามพอร์ตผ่าน DCA, ETF, US stocks, Thai funds, RMF หรือชีตส่วนตัวอยู่แล้ว และอยากได้พื้นที่ที่สงบกว่าเดิมในการคิดและทบทวน',
+      'Aequitas เหมาะกับนักลงทุนไทยที่อยากจัดระเบียบพอร์ต ทบทวนแผน DCA และเก็บเหตุผลการตัดสินใจไว้ในพื้นที่ที่สงบและอ่านง่าย',
     items: [
       'ไม่เชื่อม broker account',
       'ไม่เป็น trading bot',
@@ -37,40 +37,40 @@ export const principles = [
   },
   {
     eyebrow: 'Beginner-safe flow',
-    title: 'โหมดเริ่มต้นช่วยให้ผู้ใช้ใหม่ค่อย ๆ เข้าใจพอร์ตของตัวเองได้โดยไม่ต้องพึ่งหน้าจอการเงินแบบกดดัน',
+    title: 'เริ่มต้นได้แบบไม่ต้องรู้ศัพท์การเงินเยอะก่อน',
     description:
-      'ภาษาที่ใช้ถูกตั้งใจให้เป็นมิตร สุภาพ และชัดเจน พร้อมโครงสำหรับ AI prompt, journal, allocation check และ monthly planning ในแบบที่อ่านสบาย',
+      'โหมดเริ่มต้นของเราช่วยพาไปทีละขั้น ตั้งแต่เป้าหมาย ความสบายใจกับความผันผวน ไปจนถึงการนำเข้าพอร์ตและสรุปสิ่งที่ควรดูต่อในเดือนนี้',
     items: [
-      'เริ่มจากข้อมูลที่ผู้ใช้มีอยู่แล้ว',
-      'AI-assisted แต่ผู้ใช้ยืนยันเองทุกครั้ง',
-      'ออกแบบให้เหมาะกับมือถือและการใช้งานจริงในชีวิตประจำวัน',
+      'ใช้ข้อมูลจากชีตหรือไฟล์ที่คุณมีอยู่แล้ว',
+      'ทุกการนำเข้าต้องมีการตรวจสอบก่อนยืนยัน',
+      'เหมาะกับการใช้งานบนมือถือและการทบทวนสั้น ๆ ระหว่างวัน',
     ],
   },
 ]
 
 export const betaHighlights = [
   'เหมาะกับคนที่ใช้ DCA เป็นประจำ',
-  'รองรับวิธีคิดแบบ ETF, US stocks, Thai funds, RMF',
+  'รองรับวิธีคิดแบบ ETF, US stocks, Thai funds และ RMF',
   'ใช้ร่วมกับ Google Sheets หรือ Excel ได้ง่าย',
   'ให้ความสำคัญกับ privacy และไม่เชื่อม broker',
 ]
 
 export const betaCtas = [
   {
-    title: 'Join Beta',
-    description: 'เข้าร่วม waitlist หากอยากลองใช้ Aequitas กับพอร์ตจริงของตัวเอง',
+    title: 'เข้าร่วม Beta',
+    description: 'ลงชื่อไว้หากอยากลองใช้ Aequitas กับพอร์ตจริงของตัวเอง',
     href: '#waitlist',
     style: 'primary',
   },
   {
-    title: 'Try Beginner Mode',
-    description: 'ลองเส้นทางเริ่มต้นและดูประสบการณ์จริงของผู้ใช้ใหม่ก่อน',
+    title: 'ลอง Beginner Mode',
+    description: 'ลองเส้นทางเริ่มต้นเพื่อดูภาพรวมประสบการณ์จริงของผู้ใช้ใหม่',
     href: '/beginner',
     style: 'secondary',
   },
   {
-    title: 'Request Demo',
-    description: 'บอกทีมว่าคุณอยากดู use case แบบไหน เพื่อเตรียม demo ให้ใกล้กับงานจริง',
+    title: 'ขอ Demo',
+    description: 'บอก use case ของคุณไว้ แล้วค่อยนัดดู demo ที่ใกล้กับการใช้งานจริง',
     href: '#waitlist',
     style: 'secondary',
   },

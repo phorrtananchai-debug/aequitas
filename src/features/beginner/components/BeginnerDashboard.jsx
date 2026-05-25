@@ -1,33 +1,84 @@
+import { useState } from 'react'
 import { formatCurrency } from '../beginnerData.js'
 
 function InfoTip({ term, description }) {
   return (
-    <details className="rounded-[1.2rem] border border-[#d8e3dd] bg-white/78 px-4 py-3">
-      <summary className="cursor-pointer text-sm font-semibold text-[#173940]">{term}</summary>
-      <p className="mt-3 text-sm leading-7 text-[#5e726b]">{description}</p>
+    <details className="surface-subcard px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold text-[var(--ae-text)]">{term}</summary>
+      <p className="mt-3 text-sm leading-7 text-[var(--ae-text-soft)]">{description}</p>
     </details>
   )
 }
 
 function EmptyState({ title, detail, action }) {
   return (
-    <div className="rounded-[1.4rem] border border-dashed border-[#c7d6cf] bg-[#f7faf7] p-5 text-sm leading-7 text-[#5e726b]">
-      <p className="font-semibold text-[#173940]">{title}</p>
-      <p className="mt-2">{detail}</p>
-      {action ? <div className="mt-4">{action}</div> : null}
+    <div className="surface-dashed stack-3 p-5">
+      <p className="text-sm font-semibold text-[var(--ae-text)]">{title}</p>
+      <p className="text-sm leading-7 text-[var(--ae-text-soft)]">{detail}</p>
+      {action ? <div>{action}</div> : null}
     </div>
   )
 }
 
-function DashboardCard({ title, subtitle, children, className = '' }) {
+function DashboardCard({ title, subtitle, children, action }) {
   return (
-    <section
-      className={`rounded-[2rem] border border-white/70 bg-white/82 p-6 shadow-[0_20px_60px_rgba(18,37,41,0.08)] backdrop-blur ${className}`}
-    >
-      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#7a8e86]">{title}</p>
-      <p className="mt-3 text-sm leading-7 text-[#5e726b]">{subtitle}</p>
+    <section className="surface-card p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="stack-3">
+          <p className="type-eyebrow">{title}</p>
+          <p className="type-caption measure-reading">{subtitle}</p>
+        </div>
+        {action}
+      </div>
       <div className="mt-6">{children}</div>
     </section>
+  )
+}
+
+function MetricTile({ label, value, tone = 'default' }) {
+  const toneClass =
+    tone === 'positive' ? 'num-positive' : tone === 'negative' ? 'num-negative' : 'num-neutral'
+
+  return (
+    <div className="data-chip">
+      <p className="text-sm text-[var(--ae-text-soft)]">{label}</p>
+      <p className={`num-value mt-2 ${toneClass}`}>{value}</p>
+    </div>
+  )
+}
+
+function ChecklistItem({ item }) {
+  return (
+    <div className="surface-muted flex items-start gap-4 px-4 py-4">
+      <span
+        className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+          item.done ? 'bg-[var(--ae-accent)] text-[#f6f3ec]' : 'bg-[var(--ae-accent-soft)] text-[var(--ae-text-soft)]'
+        }`}
+      >
+        {item.done ? '✓' : '•'}
+      </span>
+      <div className="stack-2">
+        <p className="text-sm font-semibold text-[var(--ae-text)]">{item.label}</p>
+        <p className="text-sm leading-7 text-[var(--ae-text-soft)]">{item.detail}</p>
+      </div>
+    </div>
+  )
+}
+
+function SnapshotCard({ snapshot }) {
+  return (
+    <div className="surface-subcard p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="stack-2">
+          <p className="type-card-title">{snapshot.title}</p>
+          <p className="type-helper">{new Date(snapshot.createdAt).toLocaleString('th-TH')}</p>
+        </div>
+        {snapshot.note ? <div className="soft-badge">{snapshot.note}</div> : null}
+      </div>
+      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[var(--ae-text-soft)] limit-text">
+        {snapshot.content}
+      </p>
+    </div>
   )
 }
 
@@ -59,6 +110,7 @@ export default function BeginnerDashboard({
   onSendFeedback,
   feedbackMessage,
 }) {
+  const [promptExpanded, setPromptExpanded] = useState(false)
   const importedRows = portfolioSummary.holdingCount || state.importPreview.totalRows || 0
   const gainPositive = portfolioSummary.totalGainLoss >= 0
   const underweightCategories = portfolioSummary.monthlyDcaSuggestions.length
@@ -67,27 +119,23 @@ export default function BeginnerDashboard({
   const holdingsPreview = portfolio.holdings.slice(0, 5)
   const latestSnapshot = portfolio.aiSnapshots[0] || null
   const latestFeedback = portfolio.betaFeedback?.[0] || null
+  const promptPreview = promptText.split('\n').slice(0, 8).join('\n')
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-[2.4rem] border border-white/75 bg-[linear-gradient(135deg,rgba(255,255,255,0.86),rgba(239,244,240,0.92))] p-7 shadow-[0_24px_70px_rgba(18,37,41,0.08)]">
+    <div className="stack-6">
+      <section className="surface-card-soft p-6 sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#7a8e86]">
-              ภาพรวมพอร์ตเริ่มต้น
-            </p>
-            <h2 className="mt-4 font-serif-display text-4xl leading-tight tracking-[-0.04em] text-[#173940] sm:text-5xl">
-              เริ่มจัดพอร์ตแบบที่เข้าใจง่ายและอิงจากข้อมูลจริง
+          <div className="stack-4">
+            <p className="type-eyebrow">ภาพรวมพอร์ตเริ่มต้น</p>
+            <h2 className="type-hero measure-reading-tight">
+              พื้นที่อ่านพอร์ตแบบสงบ ชัด และอิงจากข้อมูลจริงในเครื่องของคุณ
             </h2>
-            <p className="mt-4 max-w-3xl text-base leading-8 text-[#586d74]">
-              Dashboard นี้อ่านจาก Portfolio Core ที่เก็บอยู่ในเครื่องของคุณโดยตรง และพร้อมต่อยอดไปยังคำแนะนำรายเดือนโดยไม่ต้องพึ่งระบบภายนอก
+            <p className="type-body measure-reading">
+              Dashboard นี้อ่านจาก Portfolio Core ที่เก็บไว้ในเครื่องของคุณโดยตรง เพื่อช่วยให้เห็นภาพรวม เป้าหมาย
+              และสิ่งที่ควรทำต่อในเดือนนี้ โดยไม่ต้องพึ่งระบบภายนอก
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onRestartOnboarding}
-            className="min-h-12 rounded-full border border-[#c7d6cf] bg-white/80 px-5 py-3 text-sm font-medium text-[#173940] transition hover:border-[#173940]"
-          >
+          <button type="button" onClick={onRestartOnboarding} className="btn-base btn-secondary">
             กลับไปดู onboarding อีกครั้ง
           </button>
         </div>
@@ -99,32 +147,18 @@ export default function BeginnerDashboard({
           subtitle="ข้อมูลส่วนนี้คำนวณจากรายการถือครองจริงที่คุณยืนยันนำเข้าแล้ว"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[1.5rem] bg-[#f4f7f4] p-4">
-              <p className="text-sm text-[#60746d]">มูลค่าพอร์ตรวม</p>
-              <p className="mt-2 text-lg font-semibold text-[#173940]">
-                {formatCurrency(portfolioSummary.totalMarketValue)}
-              </p>
-            </div>
-            <div className="rounded-[1.5rem] bg-[#f4f7f4] p-4">
-              <p className="text-sm text-[#60746d]">ต้นทุนรวม</p>
-              <p className="mt-2 text-lg font-semibold text-[#173940]">
-                {formatCurrency(portfolioSummary.totalCostBasis)}
-              </p>
-            </div>
-            <div className="rounded-[1.5rem] bg-[#f4f7f4] p-4">
-              <p className="text-sm text-[#60746d]">กำไร / ขาดทุนรวม</p>
-              <p className={`mt-2 text-lg font-semibold ${gainPositive ? 'text-[#214c43]' : 'text-[#9a5647]'}`}>
-                {formatCurrency(portfolioSummary.totalGainLoss)}
-              </p>
-            </div>
-            <div className="rounded-[1.5rem] bg-[#f4f7f4] p-4">
-              <p className="text-sm text-[#60746d]">จำนวนรายการที่ถืออยู่</p>
-              <p className="mt-2 text-lg font-semibold text-[#173940]">{importedRows} รายการ</p>
-            </div>
+            <MetricTile label="มูลค่าพอร์ตรวม" value={formatCurrency(portfolioSummary.totalMarketValue)} />
+            <MetricTile label="ต้นทุนรวม" value={formatCurrency(portfolioSummary.totalCostBasis)} />
+            <MetricTile
+              label="กำไร / ขาดทุนรวม"
+              value={formatCurrency(portfolioSummary.totalGainLoss)}
+              tone={gainPositive ? 'positive' : 'negative'}
+            />
+            <MetricTile label="จำนวนรายการที่ถืออยู่" value={`${importedRows} รายการ`} />
           </div>
-          <div className="mt-4 rounded-[1.5rem] border border-[#d8e3dd] bg-white/70 p-4">
-            <p className="text-sm text-[#60746d]">เป้าหมายและจังหวะที่เลือกไว้</p>
-            <p className="mt-2 text-base font-medium text-[#173940]">
+          <div className="mt-4 surface-subcard p-4">
+            <p className="text-sm text-[var(--ae-text-soft)]">เป้าหมายและจังหวะที่เลือกไว้</p>
+            <p className="mt-2 text-base font-medium text-[var(--ae-text)]">
               {goalLabels.join(', ') || 'ยังไม่ได้ระบุ'} {riskLabel ? `• ${riskLabel}` : ''}
             </p>
           </div>
@@ -132,24 +166,21 @@ export default function BeginnerDashboard({
 
         <DashboardCard
           title="เดือนนี้ควรทำอะไร"
-          subtitle="ดูจากเป้าหมายสัดส่วนที่ตั้งไว้ แล้วช่วยแปลเป็นจังหวะ DCA ที่อ่านง่าย"
+          subtitle="แปลเป้าหมายสัดส่วนให้เป็นจังหวะ DCA ที่อ่านง่ายและไม่กดดัน"
         >
-          <div className="space-y-3">
+          <div className="stack-3">
             {underweightCategories.slice(0, 3).map((item, index) => (
-              <div
-                key={item.categoryId}
-                className="flex items-start gap-4 rounded-[1.4rem] bg-[#f4f7f4] px-4 py-4"
-              >
-                <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#173940] text-sm font-semibold text-[#edf3ef]">
+              <div key={item.categoryId} className="surface-muted flex items-start gap-4 px-4 py-4">
+                <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ae-accent)] text-sm font-semibold text-[#f6f3ec]">
                   {index + 1}
                 </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#173940]">{item.title}</p>
-                  <p className="mt-1 text-sm leading-7 text-[#23444d]">
+                <div className="stack-2">
+                  <p className="text-sm font-semibold text-[var(--ae-text)]">{item.title}</p>
+                  <p className="text-sm leading-7 text-[var(--ae-text-soft)]">
                     ตอนนี้อยู่ที่ {item.currentPercent?.toFixed(0) || 0}% จากเป้าหมาย {item.targetPercent?.toFixed(0) || 0}%
                     {item.suggestedAmount
                       ? ` • เดือนนี้ลองเติมประมาณ ${formatCurrency(item.suggestedAmount)}`
-                      : ' • เริ่มจากทบทวนว่าหมวดนี้ยังตรงกับแผนหรือไม่'}
+                      : ' • เริ่มจากทบทวนว่าหมวดนี้ยังตรงกับแผนเดิมของคุณอยู่หรือไม่'}
                   </p>
                 </div>
               </div>
@@ -163,56 +194,42 @@ export default function BeginnerDashboard({
           <DashboardCard
             key={card.id}
             title={card.title}
-            subtitle="สัดส่วนปัจจุบันที่อ่านจาก Holdings จริง"
-            className="bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(246,248,245,0.86))]"
+            subtitle="สัดส่วนปัจจุบันที่อ่านจาก holdings จริง"
           >
-            <p className="font-serif-display text-5xl text-[#173940]">{card.weight.toFixed(0)}%</p>
-            <p className="mt-3 text-sm leading-7 text-[#5e726b]">
+            <p className="num-display num-neutral">
+              {card.weight.toFixed(0)}%
+            </p>
+            <p className="mt-3 text-sm leading-7 text-[var(--ae-text-soft)]">
               มูลค่าในหมวดนี้ประมาณ {formatCurrency(card.value)}
             </p>
           </DashboardCard>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
         <DashboardCard
           title="Checklist เริ่มต้น"
-          subtitle="ใช้เป็นหมุดนำทางสำหรับผู้ใช้ใหม่ ว่าควรทำอะไรต่อแบบไม่ต้องเดา"
+          subtitle="ใช้เป็นแผนที่สั้น ๆ ว่าตอนนี้ทำอะไรไปแล้ว และอะไรควรทำต่อ"
         >
-          <div className="space-y-3">
+          <div className="stack-3">
             {checklist.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center gap-4 rounded-[1.4rem] bg-[#f4f7f4] px-4 py-4"
-              >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
-                    item.done ? 'bg-[#173940] text-[#edf3ef]' : 'bg-[#d7e3dd] text-[#60746d]'
-                  }`}
-                >
-                  {item.done ? '✓' : '•'}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#173940]">{item.label}</p>
-                  <p className="mt-1 text-sm text-[#5e726b]">{item.detail}</p>
-                </div>
-              </div>
+              <ChecklistItem key={item.label} item={item} />
             ))}
           </div>
         </DashboardCard>
 
         <DashboardCard
           title="คำอธิบายแบบมือใหม่"
-          subtitle="ถ้าสะดุดกับคำไหน ลองเปิดดูคำอธิบายสั้น ๆ ได้ตรงนี้"
+          subtitle="ถ้าเจอคำไหนแล้วยังไม่แน่ใจ ลองเปิดดูคำอธิบายสั้น ๆ ได้ตรงนี้"
         >
           <div className="grid gap-3">
             <InfoTip
               term="allocation คืออะไร"
-              description="คือการดูว่าส่วนต่าง ๆ ในพอร์ตของคุณกินพื้นที่กี่เปอร์เซ็นต์ เพื่อให้รู้ว่าตอนนี้พอร์ตหนักไปทางไหนบ้าง"
+              description="คือการดูว่าส่วนต่าง ๆ ในพอร์ตของคุณกินพื้นที่กี่เปอร์เซ็นต์ เพื่อช่วยให้เห็นว่าตอนนี้พอร์ตหนักไปทางไหนบ้าง"
             />
             <InfoTip
               term="DCA คืออะไร"
-              description="คือการค่อย ๆ ลงทุนเป็นจังหวะสม่ำเสมอ เช่น ทุกเดือน เพื่อช่วยให้ไม่ต้องกังวลกับการเลือกจังหวะครั้งเดียว"
+              description="คือการค่อย ๆ ลงทุนเป็นจังหวะสม่ำเสมอ เช่น ทุกเดือน เพื่อให้คุณวางแผนได้ง่ายขึ้นและไม่ต้องกังวลกับการเลือกจังหวะครั้งเดียว"
             />
             <InfoTip
               term="rebalance คืออะไร"
@@ -220,7 +237,7 @@ export default function BeginnerDashboard({
             />
             <InfoTip
               term="AI snapshot คืออะไร"
-              description="คือการเก็บสรุปที่คุณได้จาก AI เอาไว้ใน Aequitas เพื่อย้อนกลับมาทบทวนภายหลังได้ง่าย"
+              description="คือการเก็บสรุปที่คุณได้จาก AI ไว้ใน Aequitas เพื่อย้อนกลับมาทบทวนภายหลังได้ง่าย"
             />
           </div>
         </DashboardCard>
@@ -229,21 +246,13 @@ export default function BeginnerDashboard({
       <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <DashboardCard
           title="ลองดูตัวอย่างพอร์ต"
-          subtitle="ถ้ายังไม่มีข้อมูลจริง ลองเปิดตัวอย่างเพื่อดูหน้าตาแดชบอร์ดก่อน แล้วค่อยกลับมาที่พอร์ตว่างได้"
+          subtitle="ถ้ายังไม่มีข้อมูลจริง ลองเปิดตัวอย่างเพื่อสำรวจหน้าตา dashboard ก่อน แล้วค่อยกลับมาที่พอร์ตว่างได้"
         >
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={onLoadSample}
-              className="min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-            >
+            <button type="button" onClick={onLoadSample} className="btn-base btn-primary">
               ลองดูตัวอย่างพอร์ต
             </button>
-            <button
-              type="button"
-              onClick={onResetPortfolio}
-              className="min-h-12 rounded-full border border-[#c7d6cf] bg-white/80 px-5 py-3 text-sm font-medium text-[#173940] transition hover:border-[#173940]"
-            >
+            <button type="button" onClick={onResetPortfolio} className="btn-base btn-secondary">
               กลับไปพอร์ตว่าง
             </button>
           </div>
@@ -251,131 +260,123 @@ export default function BeginnerDashboard({
 
         <DashboardCard
           title="Backup และรีเซ็ตข้อมูล"
-          subtitle="ส่งออกข้อมูลสำรอง นำกลับเข้ามา หรือรีเซ็ตข้อมูลในเครื่องได้จากส่วนนี้"
+          subtitle="ส่วนนี้ใช้สำหรับส่งออกสำรองข้อมูล นำกลับเข้ามา หรือรีเซ็ตข้อมูลในเครื่องแบบยืนยันเอง"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <button
-              type="button"
-              onClick={onExportBackup}
-              className="min-h-12 rounded-full border border-[#c7d6cf] bg-white/80 px-5 py-3 text-sm font-medium text-[#173940] transition hover:border-[#173940]"
-            >
+            <button type="button" onClick={onExportBackup} className="btn-base btn-secondary">
               ส่งออก Local Backup
             </button>
-            <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-[#c7d6cf] bg-white/80 px-5 py-3 text-sm font-medium text-[#173940] transition hover:border-[#173940]">
+            <label className="btn-base btn-secondary cursor-pointer">
               นำเข้า Local Backup
               <input type="file" accept="application/json" className="hidden" onChange={onImportBackupFile} />
             </label>
-            <button
-              type="button"
-              onClick={onResetPortfolio}
-              className="min-h-12 rounded-full border border-[#d8c8c3] bg-[#fff8f6] px-5 py-3 text-sm font-medium text-[#8b4f42] transition hover:border-[#8b4f42]"
-            >
+            <button type="button" onClick={onResetPortfolio} className="btn-base btn-destructive">
               รีเซ็ตข้อมูลในเครื่อง
             </button>
           </div>
-          {backupActionMessage ? (
-            <p className="mt-4 text-sm leading-7 text-[#5e726b]">{backupActionMessage}</p>
-          ) : null}
+          {backupActionMessage ? <p className="mt-4 type-helper">{backupActionMessage}</p> : null}
         </DashboardCard>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
         <DashboardCard
           title="คัดลอก Prompt ให้ AI วิเคราะห์"
-          subtitle="ใช้ข้อความนี้ต่อกับ ChatGPT หรือ Gemini เพื่อขอสรุปพอร์ตจากข้อมูลจริงในเครื่องของคุณ"
+          subtitle="อ่านคร่าว ๆ ก่อนคัดลอกได้ และค่อยขยายดูข้อความเต็มเมื่ออยากตรวจละเอียด"
+          action={
+            <button
+              type="button"
+              onClick={() => setPromptExpanded((current) => !current)}
+              className="btn-base btn-ghost px-0 py-0 text-sm"
+            >
+              {promptExpanded ? 'ย่อข้อความ' : 'ดูข้อความเต็ม'}
+            </button>
+          }
         >
-          <div className="mb-4 grid gap-3 rounded-[1.5rem] bg-[#f4f7f4] p-4">
-            <div className="rounded-[1.1rem] bg-white/80 px-4 py-3 text-sm text-[#23444d]">
-              1. คัดลอก Prompt
+          <div className="surface-muted stack-3 p-4">
+            <div className="stack-2">
+              <p className="type-label">3 ขั้นตอนสั้น ๆ</p>
+              <div className="grid gap-2">
+                <div className="surface-subcard px-4 py-3 text-sm leading-7 text-[var(--ae-text-soft)]">1. คัดลอก Prompt</div>
+                <div className="surface-subcard px-4 py-3 text-sm leading-7 text-[var(--ae-text-soft)]">2. วางใน ChatGPT / Gemini</div>
+                <div className="surface-subcard px-4 py-3 text-sm leading-7 text-[var(--ae-text-soft)]">3. นำสรุปกลับมาบันทึกใน Aequitas</div>
+              </div>
             </div>
-            <div className="rounded-[1.1rem] bg-white/80 px-4 py-3 text-sm text-[#23444d]">
-              2. วางใน ChatGPT / Gemini
-            </div>
-            <div className="rounded-[1.1rem] bg-white/80 px-4 py-3 text-sm text-[#23444d]">
-              3. นำสรุปกลับมาบันทึกใน Aequitas
+            <div className="surface-subcard p-4">
+              <p className="type-label">ตัวอย่าง Prompt</p>
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--ae-text-soft)] limit-text">
+                {promptExpanded ? promptText : promptPreview}
+              </p>
             </div>
           </div>
-          <div className="rounded-[1.5rem] border border-[#d7e2dc] bg-[#f8faf7] p-4">
-            <p className="whitespace-pre-line text-sm leading-7 text-[#23444d]">{promptText}</p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => onCopyPrompt(promptText, true)} className="btn-base btn-primary">
+              คัดลอก Prompt
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => onCopyPrompt(promptText, true)}
-            className="mt-4 min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-          >
-            คัดลอก Prompt
-          </button>
-          <p className="mt-4 text-sm leading-7 text-[#5e726b]">
+          <p className="mt-4 type-helper">
             AI เป็นผู้ช่วยวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน และผู้ใช้ต้องตัดสินใจเอง
           </p>
         </DashboardCard>
 
         <DashboardCard
-          title="Watchlist เบื้องต้น"
-          subtitle="รายการเฝ้าดูเหล่านี้อ่านจาก watchlist ใน Portfolio Core ของคุณ"
+          title="ภาพรวมก่อนส่งให้ AI"
+          subtitle="ดูภาพรวมสั้น ๆ ว่าพอร์ตตอนนี้เล่าเรื่องอะไร เพื่อช่วยตรวจว่าข้อมูลพร้อมก่อนคัดลอก Prompt"
         >
-          {portfolio.watchlistItems.length ? (
-            <div className="space-y-3">
-              {portfolio.watchlistItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-[1.4rem] border border-[#d8e3dd] bg-white/70 px-4 py-4"
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-base font-semibold text-[#173940]">{item.name}</p>
-                    <span className="rounded-full bg-[#eef3ef] px-3 py-1 text-xs text-[#5d716a]">
-                      {item.status}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-7 text-[#5e726b]">{item.note}</p>
-                </div>
-              ))}
+          <div className="stack-3">
+            <div className="surface-subcard px-4 py-4">
+              <p className="type-label">สัดส่วนตามหมวด</p>
+              <div className="mt-3 stack-2">
+                {portfolioSummary.byCategory.slice(0, 4).map((item) => (
+                  <p key={item.id} className="text-sm leading-7 text-[var(--ae-text-soft)]">
+                    {item.title} • {item.weight.toFixed(0)}%
+                  </p>
+                ))}
+              </div>
             </div>
-          ) : (
-            <EmptyState
-              title="ยังไม่มี watchlist"
-              detail="เมื่อคุณเริ่มดูสินทรัพย์ที่สนใจ Watchlist จะช่วยให้กลับมาทบทวนได้ง่ายขึ้น"
-            />
-          )}
+            <div className="surface-subcard px-4 py-4">
+              <p className="type-label">เป้าหมายเทียบกับพอร์ตตอนนี้</p>
+              <div className="mt-3 stack-2">
+                {portfolioSummary.targetVsCurrent.slice(0, 4).map((item) => (
+                  <p key={item.categoryId} className="text-sm leading-7 text-[var(--ae-text-soft)]">
+                    {item.title} • ตอนนี้ {item.currentPercent?.toFixed(0) || 0}% / เป้าหมาย {item.targetPercent?.toFixed(0) || 0}%
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
         </DashboardCard>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
         <DashboardCard
           title="นำสรุปจาก AI กลับมาบันทึก"
-          subtitle="วางข้อความสรุปที่ได้จาก ChatGPT หรือ Gemini เพื่อเก็บเป็น AI Snapshot ในเครื่องของคุณ"
+          subtitle="วางคำตอบที่ได้จาก ChatGPT หรือ Gemini เพื่อเก็บเป็น AI Snapshot ในเครื่องของคุณ"
         >
-          <div className="grid gap-4">
+          <div className="stack-4">
             <input
               value={aiSnapshotDraft.title}
               onChange={(event) => onAiSnapshotDraftChange('title', event.target.value)}
               placeholder="ตั้งชื่อสรุป เช่น สรุปพอร์ตเดือนนี้"
-              className="rounded-full border border-[#d7e2dc] bg-white/80 px-4 py-3 text-sm text-[#173940] outline-none"
+              className="field-input"
             />
             <input
               value={aiSnapshotDraft.note}
               onChange={(event) => onAiSnapshotDraftChange('note', event.target.value)}
               placeholder="หมายเหตุสั้น ๆ เช่น อยากโฟกัสเรื่อง DCA"
-              className="rounded-full border border-[#d7e2dc] bg-white/80 px-4 py-3 text-sm text-[#173940] outline-none"
+              className="field-input"
             />
             <textarea
-              rows={10}
+              rows={9}
               value={aiSnapshotDraft.content}
               onChange={(event) => onAiSnapshotDraftChange('content', event.target.value)}
               placeholder="วางสรุปจาก AI ที่นี่"
-              className="rounded-[1.5rem] border border-[#d7e2dc] bg-white/80 p-4 text-sm leading-7 text-[#173940] outline-none"
+              className="field-textarea"
             />
           </div>
-          <button
-            type="button"
-            onClick={onSaveSnapshot}
-            className="mt-4 min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-          >
+          <button type="button" onClick={onSaveSnapshot} className="btn-base btn-primary mt-4">
             บันทึกเป็น AI Snapshot
           </button>
-          {aiSnapshotMessage ? (
-            <p className="mt-3 text-sm text-[#5e726b]">{aiSnapshotMessage}</p>
-          ) : null}
+          {aiSnapshotMessage ? <p className="mt-3 type-helper">{aiSnapshotMessage}</p> : null}
         </DashboardCard>
 
         <DashboardCard
@@ -383,22 +384,9 @@ export default function BeginnerDashboard({
           subtitle="สรุปล่าสุดที่คุณบันทึกกลับเข้ามาใน Aequitas เพื่อใช้ทบทวนภายหลัง"
         >
           {latestSnapshot ? (
-            <div className="space-y-4">
-              <div className="rounded-[1.4rem] bg-[#f4f7f4] p-4">
-                <p className="text-lg font-semibold text-[#173940]">{latestSnapshot.title}</p>
-                <p className="mt-2 text-xs uppercase tracking-[0.24em] text-[#7a8e86]">
-                  {new Date(latestSnapshot.createdAt).toLocaleString('th-TH')}
-                </p>
-                {latestSnapshot.note ? (
-                  <p className="mt-3 text-sm leading-7 text-[#5e726b]">{latestSnapshot.note}</p>
-                ) : null}
-              </div>
-              <div className="rounded-[1.5rem] border border-[#d7e2dc] bg-white/80 p-4">
-                <p className="whitespace-pre-line text-sm leading-7 text-[#23444d]">
-                  {latestSnapshot.content}
-                </p>
-              </div>
-              <p className="text-sm leading-7 text-[#5e726b]">
+            <div className="stack-4">
+              <SnapshotCard snapshot={latestSnapshot} />
+              <p className="type-helper">
                 AI เป็นผู้ช่วยวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน และผู้ใช้ต้องตัดสินใจเอง
               </p>
             </div>
@@ -414,118 +402,84 @@ export default function BeginnerDashboard({
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
         <DashboardCard
           title="Journal preview"
-          subtitle="พื้นที่สั้น ๆ สำหรับย้ำเหตุผลและจังหวะที่อยากยึดไว้ เพื่อช่วยให้ใจนิ่งขึ้น"
+          subtitle="พื้นที่สั้น ๆ สำหรับย้ำเหตุผลและสิ่งที่อยากจำไว้ เพื่อให้การทบทวนพอร์ตเบาลง"
         >
           {portfolio.journalEntries.length ? (
-            <div className="grid gap-4">
+            <div className="stack-3">
               {portfolio.journalEntries.map((item) => (
-                <div key={item.id} className="rounded-[1.5rem] bg-[#f4f7f4] p-5">
-                  <p className="text-sm text-[#60746d]">{item.title}</p>
-                  <p className="mt-3 text-base leading-8 text-[#173940]">{item.detail}</p>
+                <div key={item.id} className="surface-muted p-5">
+                  <p className="text-sm text-[var(--ae-text-soft)]">{item.title}</p>
+                  <p className="mt-3 text-base leading-8 text-[var(--ae-text)] limit-text">{item.detail}</p>
                 </div>
               ))}
             </div>
           ) : (
             <EmptyState
               title="ยังไม่มีบันทึกแรก"
-              detail="บันทึกสั้น ๆ เกี่ยวกับเป้าหมายหรือความกังวลของคุณ จะช่วยให้ทบทวนพอร์ตด้วยใจที่นิ่งขึ้น"
+              detail="ลองเขียนสั้น ๆ เกี่ยวกับเป้าหมายหรือความกังวลของคุณ เพื่อให้ทบทวนพอร์ตด้วยใจที่นิ่งขึ้น"
             />
           )}
         </DashboardCard>
 
         <DashboardCard
           title="เขียน journal แรก"
-          subtitle="ลองเขียนบันทึกสั้น ๆ ว่าวันนี้คุณอยากจำอะไรไว้เกี่ยวกับพอร์ตหรือแผนการลงทุน"
+          subtitle="เขียนสั้น ๆ ว่าวันนี้คุณอยากจำอะไรไว้เกี่ยวกับพอร์ตหรือแผนการลงทุน"
         >
           <input
             value={journalDraft.title}
             onChange={(event) => onJournalDraftChange('title', event.target.value)}
             placeholder="ชื่อบันทึก เช่น สิ่งที่อยากยึดไว้"
-            className="w-full rounded-full border border-[#d7e2dc] bg-white/80 px-4 py-3 text-sm text-[#173940] outline-none"
+            className="field-input"
           />
           <textarea
             value={journalDraft.detail}
             onChange={(event) => onJournalDraftChange('detail', event.target.value)}
             rows={7}
             placeholder="เขียนความคิดสั้น ๆ ของคุณตรงนี้"
-            className="mt-4 w-full rounded-[1.5rem] border border-[#d7e2dc] bg-white/80 p-4 text-sm leading-7 text-[#173940] outline-none"
+            className="field-textarea mt-4"
           />
-          <button
-            type="button"
-            onClick={onSaveJournal}
-            className="mt-4 min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-          >
+          <button type="button" onClick={onSaveJournal} className="btn-base btn-primary mt-4">
             บันทึก journal
           </button>
-          {journalMessage ? (
-            <p className="mt-3 text-sm text-[#5e726b]">{journalMessage}</p>
-          ) : null}
+          {journalMessage ? <p className="mt-3 type-helper">{journalMessage}</p> : null}
         </DashboardCard>
       </div>
 
       <DashboardCard
         title="ประวัติ AI Snapshot"
-        subtitle="รวมสรุปจาก AI ที่คุณเคยบันทึกไว้ในเครื่อง เพื่อย้อนกลับมาทบทวนได้ง่าย"
+        subtitle="รวมสรุปจาก AI ที่คุณเคยบันทึกไว้ เพื่อย้อนกลับมาทบทวนได้ง่าย"
       >
-        <div className="grid gap-4">
-          {portfolio.aiSnapshots.length ? (
-            portfolio.aiSnapshots.map((snapshot) => (
-              <div
-                key={snapshot.id}
-                className="rounded-[1.5rem] border border-[#d8e3dd] bg-white/70 p-5"
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <p className="text-base font-semibold text-[#173940]">{snapshot.title}</p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.22em] text-[#7a8e86]">
-                      {new Date(snapshot.createdAt).toLocaleString('th-TH')}
-                    </p>
-                  </div>
-                  {snapshot.note ? (
-                    <div className="rounded-full bg-[#eef3ef] px-3 py-1 text-xs text-[#5d716a]">
-                      {snapshot.note}
-                    </div>
-                  ) : null}
-                </div>
-                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#23444d]">
-                  {snapshot.content}
-                </p>
-              </div>
-            ))
-          ) : (
-            <EmptyState
-              title="ยังไม่มีประวัติ AI Snapshot"
-              detail="เมื่อคุณบันทึกสรุปจาก AI แล้ว รายการย้อนหลังจะมาแสดงตรงนี้"
-            />
-          )}
-        </div>
+        {portfolio.aiSnapshots.length ? (
+          <div className="stack-4">
+            {portfolio.aiSnapshots.map((snapshot) => (
+              <SnapshotCard key={snapshot.id} snapshot={snapshot} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="ยังไม่มีประวัติ AI Snapshot"
+            detail="เมื่อคุณบันทึกสรุปจาก AI แล้ว รายการย้อนหลังจะมาแสดงตรงนี้"
+          />
+        )}
       </DashboardCard>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
         <DashboardCard
           title="ส่ง Feedback"
-          subtitle="ช่วยบอกทีมว่าอะไรเวิร์กหรืออะไรควรปรับ เพื่อให้ Beginner Mode ใช้งานง่ายขึ้นในช่วง beta"
+          subtitle="ช่วยบอกทีมว่าอะไรเวิร์ก หรืออะไรยังทำให้สับสน เพื่อให้ Beginner Mode ดีขึ้นในช่วง beta"
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => onFeedbackDraftChange('type', 'general')}
-              className={`min-h-12 rounded-full border px-4 py-3 text-sm font-medium transition ${
-                feedbackDraft.type === 'general'
-                  ? 'border-[#173940] bg-[#173940] text-[#edf3ef]'
-                  : 'border-[#c7d6cf] bg-white/80 text-[#173940]'
-              }`}
+              className={`btn-base ${feedbackDraft.type === 'general' ? 'btn-primary' : 'btn-secondary'}`}
             >
               ส่ง Feedback
             </button>
             <button
               type="button"
               onClick={() => onFeedbackDraftChange('type', 'confused')}
-              className={`min-h-12 rounded-full border px-4 py-3 text-sm font-medium transition ${
-                feedbackDraft.type === 'confused'
-                  ? 'border-[#173940] bg-[#173940] text-[#edf3ef]'
-                  : 'border-[#c7d6cf] bg-white/80 text-[#173940]'
-              }`}
+              className={`btn-base ${feedbackDraft.type === 'confused' ? 'btn-primary' : 'btn-secondary'}`}
             >
               จุดที่งง / อยากให้ปรับ
             </button>
@@ -535,91 +489,103 @@ export default function BeginnerDashboard({
             onChange={(event) => onFeedbackDraftChange('message', event.target.value)}
             rows={6}
             placeholder="บอกทีมสั้น ๆ ว่าคุณชอบตรงไหน หรือยังติดอะไรอยู่"
-            className="mt-4 w-full rounded-[1.5rem] border border-[#d7e2dc] bg-white/80 p-4 text-sm leading-7 text-[#173940] outline-none"
+            className="field-textarea mt-4"
           />
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={onSendFeedback}
-              className="min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-            >
+            <button type="button" onClick={onSendFeedback} className="btn-base btn-primary">
               บันทึก Feedback ในเครื่อง
             </button>
             <a
               href="mailto:beta@aequitas.local?subject=Aequitas%20Beginner%20Mode%20Feedback"
-              className="flex min-h-12 items-center justify-center rounded-full border border-[#c7d6cf] bg-white/80 px-5 py-3 text-sm font-medium text-[#173940] transition hover:border-[#173940]"
+              className="btn-base btn-secondary"
             >
               เปิดอีเมลส่ง Feedback
             </a>
           </div>
-          {feedbackMessage ? <p className="mt-3 text-sm text-[#5e726b]">{feedbackMessage}</p> : null}
+          {feedbackMessage ? <p className="mt-3 type-helper">{feedbackMessage}</p> : null}
         </DashboardCard>
 
         <DashboardCard
           title="Feedback ล่าสุด"
-          subtitle="เก็บไว้ในเครื่องก่อน เพื่อช่วยทบทวนว่าคุณอยากให้ทีมปรับอะไรบ้าง"
+          subtitle="เก็บไว้ในเครื่องก่อน เพื่อช่วยทบทวนว่าอะไรที่คุณอยากให้ทีมปรับ"
         >
           {latestFeedback ? (
-            <div className="rounded-[1.5rem] bg-[#f4f7f4] p-5">
-              <p className="text-base font-semibold text-[#173940]">
+            <div className="surface-muted p-5">
+              <p className="type-card-title">
                 {latestFeedback.type === 'confused' ? 'จุดที่งง / อยากให้ปรับ' : 'Feedback ทั่วไป'}
               </p>
-              <p className="mt-2 text-xs uppercase tracking-[0.22em] text-[#7a8e86]">
-                {new Date(latestFeedback.createdAt).toLocaleString('th-TH')}
-              </p>
-              <p className="mt-4 text-sm leading-7 text-[#23444d]">{latestFeedback.message}</p>
+              <p className="mt-2 type-helper">{new Date(latestFeedback.createdAt).toLocaleString('th-TH')}</p>
+              <p className="mt-4 text-sm leading-7 text-[var(--ae-text-soft)] limit-text">{latestFeedback.message}</p>
             </div>
           ) : (
             <EmptyState
               title="ยังไม่มี Feedback"
-              detail="ถ้ารู้สึกว่ามีจุดไหนยังงงหรืออยากให้ปรับ ลองบันทึกไว้ให้ทีมดูได้เลย"
+              detail="ถ้ามีจุดไหนยังงงหรืออยากให้ปรับ ลองบันทึกไว้ให้ทีมดูได้เลย"
             />
           )}
         </DashboardCard>
       </div>
 
-      <DashboardCard
-        title="รายการถือครองล่าสุด"
-        subtitle="ตัวอย่างรายการจาก Holdings จริงที่ถูกเก็บไว้ใน Portfolio Core"
-      >
-        {holdingsPreview.length ? (
-          <div className="grid gap-3">
-            {holdingsPreview.map((holding) => (
-              <div
-                key={holding.id}
-                className="flex flex-col gap-3 rounded-[1.4rem] border border-[#d8e3dd] bg-white/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="text-base font-semibold text-[#173940]">{holding.name}</p>
-                  <p className="mt-1 text-sm text-[#5e726b]">
-                    {holding.currency} • {holding.quantity} หน่วย
+      <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+        <DashboardCard
+          title="รายการถือครองล่าสุด"
+          subtitle="ตัวอย่างรายการจาก holdings จริงที่ถูกเก็บไว้ใน Portfolio Core"
+        >
+          {holdingsPreview.length ? (
+            <div className="stack-3">
+              {holdingsPreview.map((holding) => (
+                <div key={holding.id} className="surface-subcard flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="stack-2">
+                    <p className="text-base font-semibold text-[var(--ae-text)]">{holding.name}</p>
+                    <p className="text-sm text-[var(--ae-text-soft)]">
+                      {holding.currency} • {holding.quantity} หน่วย
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-sm text-[var(--ae-text-soft)]">มูลค่า</p>
+                    <p className="num-value num-neutral mt-1">
+                      {formatCurrency(holding.marketValue)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="ยังไม่มีพอร์ต"
+              detail="เริ่มจากนำเข้าข้อมูลจริง หรือกดปุ่ม “ลองดูตัวอย่างพอร์ต” เพื่อสำรวจหน้าจอก่อนได้"
+              action={
+                <button type="button" onClick={onLoadSample} className="btn-base btn-primary">
+                  ลองดูตัวอย่างพอร์ต
+                </button>
+              }
+            />
+          )}
+        </DashboardCard>
+
+        <DashboardCard
+          title="Watchlist preview"
+          subtitle="รายการที่คุณอยากกลับมาทบทวนภายหลังจะอยู่ตรงนี้"
+        >
+          {portfolio.watchlistItems.length ? (
+            <div className="stack-3">
+              {portfolio.watchlistItems.slice(0, 5).map((item) => (
+                <div key={item.id} className="surface-subcard px-4 py-4">
+                  <p className="text-sm font-semibold text-[var(--ae-text)]">{item.name}</p>
+                  <p className="mt-2 text-sm leading-7 text-[var(--ae-text-soft)] limit-text">
+                    {item.note || 'บันทึกไว้เพื่อกลับมาทบทวนในจังหวะที่เหมาะ'}
                   </p>
                 </div>
-                <div className="text-left sm:text-right">
-                  <p className="text-sm text-[#60746d]">มูลค่า</p>
-                  <p className="mt-1 text-base font-semibold text-[#173940]">
-                    {formatCurrency(holding.marketValue)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="ยังไม่มีพอร์ต"
-            detail="เริ่มจากนำเข้าข้อมูลจริง หรือกดปุ่ม “ลองดูตัวอย่างพอร์ต” เพื่อสำรวจหน้าจอก่อนก็ได้"
-            action={
-              <button
-                type="button"
-                onClick={onLoadSample}
-                className="min-h-12 rounded-full bg-[#173940] px-5 py-3 text-sm font-medium text-[#edf3ef] transition hover:bg-[#102b31]"
-              >
-                ลองดูตัวอย่างพอร์ต
-              </button>
-            }
-          />
-        )}
-      </DashboardCard>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="ยังไม่มี watchlist"
+              detail="เมื่อคุณเริ่มดูสินทรัพย์ที่สนใจ Watchlist จะช่วยให้กลับมาทบทวนได้ง่ายขึ้น"
+            />
+          )}
+        </DashboardCard>
+      </div>
     </div>
   )
 }

@@ -3,48 +3,37 @@ import { navItems } from '../data/landing.js'
 
 function MarketingLayout() {
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(247,249,245,0.96),_rgba(231,237,233,0.86)_38%,_#dde6e1_100%)] text-[#16343d]">
-      <div className="absolute inset-x-0 top-0 -z-0 h-[34rem] bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(255,255,255,0))]" />
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-6 pb-12 pt-6 sm:px-8 lg:px-12">
-        <header className="rounded-full border border-white/60 bg-white/68 px-6 py-4 shadow-[0_18px_50px_rgba(18,37,41,0.08)] backdrop-blur">
+    <div className="app-shell">
+      <div className="page-frame">
+        <header className="topbar section-wrap px-5 py-4 sm:px-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <Link to="/" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#173940] text-sm font-semibold uppercase tracking-[0.24em] text-[#edf3ef]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ae-accent)] text-sm font-semibold uppercase tracking-[0.22em] text-[#f6f3ec]">
                 Ae
               </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.34em] text-[#718781]">
-                  Aequitas
-                </p>
-                <p className="text-sm text-[#53676e]">Calm investing intelligence</p>
+              <div className="stack-2">
+                <p className="type-eyebrow">Aequitas</p>
+                <p className="text-sm text-[var(--ae-text-soft)]">Calm Financial OS</p>
               </div>
             </Link>
-            <nav className="flex flex-wrap items-center gap-3 text-sm text-[#4d6269]">
+            <nav className="flex flex-wrap items-center gap-2.5 text-sm text-[var(--ae-text-soft)]">
               {navItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-full px-4 py-2 transition hover:bg-white/70 hover:text-[#16343d]"
-                >
+                <a key={item.href} href={item.href} className="btn-base btn-ghost px-4 py-2">
                   {item.label}
                 </a>
               ))}
               <NavLink
                 to="/beginner"
                 className={({ isActive }) =>
-                  `rounded-full border px-4 py-2 transition ${
-                    isActive
-                      ? 'border-[#173940] bg-[#173940] text-[#edf3ef]'
-                      : 'border-[#bfd0ca] bg-white/60 text-[#16343d] hover:border-[#173940]'
-                  }`
+                  `btn-base ${isActive ? 'btn-primary' : 'btn-secondary'} px-4 py-2`
                 }
               >
-                Open Beginner Mode
+                เข้า Beginner Mode
               </NavLink>
             </nav>
           </div>
         </header>
-        <main className="flex-1">
+        <main className="section-wrap pt-8 sm:pt-10">
           <Outlet />
         </main>
       </div>
