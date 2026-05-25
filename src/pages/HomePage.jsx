@@ -76,10 +76,11 @@ async function submitWaitlist(entry) {
     throw new Error('missing-webhook')
   }
 
-  const response = await fetch(WAITLIST_WEBHOOK_URL, {
+  await fetch(WAITLIST_WEBHOOK_URL, {
     method: 'POST',
+    mode: 'no-cors',
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'text/plain;charset=utf-8',
     },
     body: JSON.stringify({
       name: entry.name,
@@ -92,16 +93,6 @@ async function submitWaitlist(entry) {
       source: entry.source,
     }),
   })
-
-  if (!response.ok) {
-    throw new Error(`http-${response.status}`)
-  }
-
-  const payload = await response.json().catch(() => null)
-
-  if (payload && payload.ok === false) {
-    throw new Error(payload.error || 'submit-failed')
-  }
 }
 
 function HomePage() {
